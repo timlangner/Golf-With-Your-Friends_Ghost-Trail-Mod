@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Il2CppDumper output
+dump/
+
+# Tools
+tools/
+
+# BepInEx temp download
+bepinex.zip
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Task files
+tasks/
