@@ -2,6 +2,9 @@ using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using GolfWithYourFriendsPlus.Features.GhostTrail;
+using GolfWithYourFriendsPlus.Features.PersonalBest;
+using GolfWithYourFriendsPlus.Features.Reconnect;
+using HarmonyLib;
 
 namespace GolfWithYourFriendsPlus;
 
@@ -21,6 +24,18 @@ public class Plugin : BasePlugin
 
         GhostTrailConfig.Init(Config);
         AddComponent<GhostTrailController>();
+
+        ReconnectConfig.Init(Config);
+        ReconnectManager.Init();
+
+        PersonalBestConfig.Init(Config);
+        PersonalBestManager.Init();
+
+        var harmony = new Harmony(PluginGuid);
+        harmony.PatchAll();
+
+        AddComponent<ReconnectController>();
+        AddComponent<PersonalBestController>();
 
         Log.LogInfo($"{PluginName} v{PluginVersion} loaded.");
     }

@@ -23,6 +23,8 @@ public static class GhostTrailManager
 
     public static void RegisterBall(IntPtr ballPtr)
     {
+        // If state already exists for this pointer (same ball re-found after
+        // transition), keep the existing state including the visible trail.
         if (_states.ContainsKey(ballPtr))
             return;
 
@@ -42,6 +44,12 @@ public static class GhostTrailManager
     public static void RecordPosition(IntPtr ballPtr, Vector3 position, float deltaTime)
     {
         if (!_states.TryGetValue(ballPtr, out var state))
+            return;
+
+        // Reject invalid positions
+        if (float.IsNaN(position.x) || float.IsNaN(position.y) || float.IsNaN(position.z))
+            return;
+        if (float.IsInfinity(position.x) || float.IsInfinity(position.y) || float.IsInfinity(position.z))
             return;
 
         state.SampleTimer += deltaTime;
@@ -71,7 +79,7 @@ public static class GhostTrailManager
         {
             state.LastShotPositions = state.CurrentPositions.ToArray();
             Plugin.Log.LogInfo($"GhostTrailManager: saved {state.LastShotPositions.Length} positions, showing trail");
-            ShowTrail(ballPtr, state);
+            ShowTrail(state);
         }
 
         state.CurrentPositions.Clear();
@@ -96,14 +104,21 @@ public static class GhostTrailManager
         _states.Clear();
     }
 
-    private static void ShowTrail(IntPtr ballPtr, BallTrailState state)
+    private static void ShowTrail(BallTrailState state)
     {
         var positions = state.LastShotPositions;
         if (positions == null || positions.Length < 2)
             return;
 
-        state.Trail ??= new TrailLine();
-        state.Trail.Show(positions);
+        try
+        {
+            state.Trail ??= new TrailLine();
+            state.Trail.Show(positions);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.LogWarning($"GhostTrailManager: failed to show trail: {ex.Message}");
+        }
     }
 
     private class TrailLine
@@ -111,12 +126,23 @@ public static class GhostTrailManager
         private GameObject _go;
         private LineRenderer _lr;
 
+        /// <summary>
+        /// Creates or recreates the trail objects if they were destroyed
+        /// (e.g. by a scene transition despite DontDestroyOnLoad).
+        /// </summary>
         private void EnsureCreated()
         {
-            if (_go != null)
+            // Check if our objects were destroyed by something external.
+            // Use managed Pointer check to avoid IL2CPP operator== crash.
+            bool goAlive = !ReferenceEquals(_go, null) && _go.Pointer != IntPtr.Zero;
+            bool lrAlive = !ReferenceEquals(_lr, null) && _lr.Pointer != IntPtr.Zero;
+
+            if (goAlive && lrAlive)
                 return;
 
+            // Recreate from scratch
             _go = new GameObject("GhostTrailLine");
+            _go.hideFlags = HideFlags.HideAndDontSave;
             UnityEngine.Object.DontDestroyOnLoad(_go);
 
             _lr = _go.AddComponent<LineRenderer>();
@@ -155,13 +181,13 @@ public static class GhostTrailManager
 
         public void Hide()
         {
-            if (_go != null)
+            if (!ReferenceEquals(_go, null) && _go.Pointer != IntPtr.Zero)
                 _go.SetActive(false);
         }
 
         public void Destroy()
         {
-            if (_go != null)
+            if (!ReferenceEquals(_go, null) && _go.Pointer != IntPtr.Zero)
                 UnityEngine.Object.Destroy(_go);
             _go = null;
             _lr = null;
