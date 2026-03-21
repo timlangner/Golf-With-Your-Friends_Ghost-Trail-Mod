@@ -4,6 +4,7 @@ using BepInEx.Unity.IL2CPP;
 using GolfWithYourFriendsPlus.Features.GhostTrail;
 using GolfWithYourFriendsPlus.Features.PersonalBest;
 using GolfWithYourFriendsPlus.Features.Reconnect;
+using GolfWithYourFriendsPlus.Features.ShotStats;
 using HarmonyLib;
 
 namespace GolfWithYourFriendsPlus;
@@ -31,11 +32,14 @@ public class Plugin : BasePlugin
         PersonalBestConfig.Init(Config);
         PersonalBestManager.Init();
 
+        ShotStatsConfig.Init(Config);
+
         var harmony = new Harmony(PluginGuid);
         harmony.PatchAll();
 
         AddComponent<ReconnectController>();
         AddComponent<PersonalBestController>();
+        AddComponent<ShotStatsController>();
 
         Log.LogInfo($"{PluginName} v{PluginVersion} loaded.");
     }
