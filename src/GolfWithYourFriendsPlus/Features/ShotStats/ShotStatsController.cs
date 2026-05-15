@@ -321,7 +321,7 @@ public class ShotStatsController : MonoBehaviour
         //  Shot Stats Card — to the right of PB card
         // ──────────────────────────────────────────────
         float pbCardW = 270f;
-        float margin = 16f;
+        float margin = 4f;
         float gap = 8f;
         float cardW = 180f, cardH = 50f;
         float px = margin + pbCardW + gap;

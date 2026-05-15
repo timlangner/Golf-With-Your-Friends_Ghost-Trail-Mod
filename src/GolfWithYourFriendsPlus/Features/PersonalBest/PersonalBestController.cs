@@ -408,7 +408,7 @@ public class PersonalBestController : MonoBehaviour
         //  Main Card — bottom-left
         // ──────────────────────────────────────────────
         float cardW = 270f, cardH = 50f;
-        float margin = 16f;
+        float margin = 4f;
         float px = margin;
         float py = Screen.height - cardH - margin;
         float holeW = 58f;

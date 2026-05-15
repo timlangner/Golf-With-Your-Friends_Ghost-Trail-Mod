@@ -5,6 +5,9 @@ using GolfWithYourFriendsPlus.Features.GhostTrail;
 using GolfWithYourFriendsPlus.Features.PersonalBest;
 using GolfWithYourFriendsPlus.Features.Reconnect;
 using GolfWithYourFriendsPlus.Features.ShotStats;
+using GolfWithYourFriendsPlus.Features.ShotGuide;
+using GolfWithYourFriendsPlus.Features.PlayerStats;
+using GolfWithYourFriendsPlus.Features.ShapeChaos;
 using HarmonyLib;
 
 namespace GolfWithYourFriendsPlus;
@@ -34,12 +37,22 @@ public class Plugin : BasePlugin
 
         ShotStatsConfig.Init(Config);
 
+        ShotGuideConfig.Init(Config);
+        ShotGuideManager.Init();
+
+        PlayerStatsConfig.Init(Config);
+
+        ShapeChaosConfig.Init(Config);
+
         var harmony = new Harmony(PluginGuid);
         harmony.PatchAll();
 
         AddComponent<ReconnectController>();
         AddComponent<PersonalBestController>();
         AddComponent<ShotStatsController>();
+        AddComponent<ShotGuideController>();
+        AddComponent<PlayerStatsController>();
+        AddComponent<ShapeChaosController>();
 
         Log.LogInfo($"{PluginName} v{PluginVersion} loaded.");
     }
